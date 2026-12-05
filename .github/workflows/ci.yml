@@ -10,7 +10,7 @@ jobs:
   OS:  #1 этап оснвной ставим машину
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout workspace
+      - name: Checkout work
         uses: actions/checkout@v4
 
       - name: Set up Python
@@ -23,6 +23,46 @@ jobs:
 
       - name: Run python script
         run: python hello.py
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: OS
+    steps:
+      - name: Checkout work
+        uses: actions/checkout@v4
+
+      - name: Copy files to server
+        uses: appleboy/scp-action@v1.0.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          source: "./*"
+          target: "/root/ci-practice_for_cd"
+          #script: "cp ./hello.py /root/ci-practice_for_cd/hello.py"
+
+      - name: Deploy to Server
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            set -e
+            whoami
+            id
+            docker ps
+            cd /root/ci-practice_for_cd && pwd && ls -la
+            ls -l | grep -i hello.py || echo "Python скрипт не найден"
+            docker build -t pyscript:latest .
+            docker run --rm --name pyscript-run pyscript:latest
+            
+          
+        
+          
+        
+      
+      
       
           
 
