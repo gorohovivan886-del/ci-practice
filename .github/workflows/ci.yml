@@ -1,0 +1,30 @@
+name: CI
+"on": 
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  OS:  #1 этап оснвной ставим машину
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout workspace
+        uses: actions:/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check syntax python script
+        run: python -m py_compile hello.py
+
+      - name: Run python script
+        run: python hello.py
+      
+          
+
+      
+
