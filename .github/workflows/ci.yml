@@ -1,0 +1,38 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - dev
+      - prod
+
+jobs:
+  deploy_dev:
+    if: github.ref == 'refs/heads/dev'
+    environment: dev
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout work (DEV ENV)
+        uses: actions/checkout@v4
+
+      - name: Data Servers for environment(dev) + deploy SSH
+        uses: appleboy/ssh_action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          key: ${{ secrets.SSH_KEY }}
+          run: docker pull 129577.zetalink.ru:5000/myapp:latest && docker run -d --name myapp-dev 129577.zetalink.ru:5000/myapp:latest
+
+  deploy_prod:
+    if: github.ref == 'refs/heads/prod'
+    environment: prod
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout work (PROD ENV)
+        uses: actions/checkout@v4
+
+      - name: Data Servers for environment(prod) + deploy SSH
+        uses: appleboy/ssh_action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          key: $${{ secrets.SSH_KEY }}
+          run: docker pull 138569.zetalink.ru:5000/myapp:latest && docker run -d --name myapp-dev 138569.zetalink.ru:5000/myapp:latest
