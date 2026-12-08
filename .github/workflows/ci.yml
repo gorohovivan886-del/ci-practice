@@ -8,7 +8,7 @@ on:
 
 jobs:
   deploy_dev:
-    if: github.ref == 'refs/heads/dev'
+    if: github.ref_name == 'dev'
     environment: dev
     runs-on: ubuntu-22.04
     steps:
@@ -20,10 +20,12 @@ jobs:
         with:
           host: ${{ secrets.SSH_HOST }}
           key: ${{ secrets.SSH_KEY }}
-          run: docker pull 129577.zetalink.ru:5000/myapp:latest && docker run -d --name myapp-dev 129577.zetalink.ru:5000/myapp:latest
+          script: |
+            docker pull 129577.zetalink.ru:5000/myapp:latest
+            docker run -d --name myapp-dev 129577.zetalink.ru:5000/myapp:latest
 
   deploy_prod:
-    if: github.ref == 'refs/heads/prod'
+    if: github.ref_name == 'prod'
     environment: prod
     runs-on: ubuntu-22.04
     steps:
@@ -34,5 +36,7 @@ jobs:
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.SSH_HOST }}
-          key: $${{ secrets.SSH_KEY }}
-          run: docker pull 138569.zetalink.ru:5000/myapp:latest && docker run -d --name myapp-dev 138569.zetalink.ru:5000/myapp:latest
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            docker pull 138569.zetalink.ru:5000/myapp:latest
+            docker run -d --name myapp-prod 138569.zetalink.ru:5000/myapp:latest
