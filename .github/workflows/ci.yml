@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Data Servers for environment(dev) + deploy SSH
-        uses: appleboy/ssh_action@v1
+        uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.SSH_HOST }}
           key: ${{ secrets.SSH_KEY }}
@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Data Servers for environment(prod) + deploy SSH
-        uses: appleboy/ssh_action@v1
+        uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.SSH_HOST }}
           key: $${{ secrets.SSH_KEY }}
