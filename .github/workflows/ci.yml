@@ -37,6 +37,7 @@ jobs:
         with:
           host: ${{ secrets.SSH_HOST }}
           key: ${{ secrets.SSH_KEY }}
+          debug: true
           script: |
             docker pull 138569.zetalink.ru:5000/myapp:latest
             docker run -d --name myapp-prod 138569.zetalink.ru:5000/myapp:latest
