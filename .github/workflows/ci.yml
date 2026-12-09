@@ -19,7 +19,14 @@ jobs:
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.SSH_HOST }}
-          key: ${{ secrets.SSH_KEY }}
+          key: |
+            -----BEGIN OPENSSH PRIVATE KEY-----
+            b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+            QyNTUxOQAAACD8PmeMdhSaM6N6oyZMZeCYbOmo7jAoMA0/JVw/3GGingAAAJg96cGcPenB
+            nAAAAAtzc2gtZWQyNTUxOQAAACD8PmeMdhSaM6N6oyZMZeCYbOmo7jAoMA0/JVw/3GGing
+            AAAEDRWoEmEDlMoL9Og66AboD/SXr0bQnOEetIwCHH6GOBgvw+Z4x2FJozo3qjJkxl4Jhs
+            6ajuMCgwDT8lXD/cYaKeAAAAEmdpdGh1Yi1hY3Rpb25zLWRldgECAw==
+            -----END OPENSSH PRIVATE KEY-----
           script: |
             docker pull 129577.zetalink.ru:5000/myapp:latest
             docker run -d --name myapp-dev 129577.zetalink.ru:5000/myapp:latest
@@ -37,7 +44,15 @@ jobs:
         with:
           host: ${{ secrets.SSH_HOST }}
           key: ${{ secrets.SSH_KEY }}
-          debug: true
           script: |
             docker pull 138569.zetalink.ru:5000/myapp:latest
             docker run -d --name myapp-prod 138569.zetalink.ru:5000/myapp:latest
+            
+
+
+
+
+
+
+
+            
