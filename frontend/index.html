@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Проверка data-service</title>
+</head>
+<body>
+    <h1>Data service</h1>
+    <pre id="result">Загрузка...</pre>
+
+    <script>
+        fetch(`http://${location.hostname}:5001/health`)
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById("result").textContent =
+                    JSON.stringify(data, null, 2);
+            })
+            .catch(error => {
+                document.getElementById("result").textContent =
+                    `Ошибка: ${error.message}`;
+            });
+    </script>
+</body>
+</html>

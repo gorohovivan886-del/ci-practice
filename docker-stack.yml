@@ -1,0 +1,109 @@
+version: "3.8"
+
+services:
+  # 1. Auth Service Python
+  appserv:
+    image: 138569.zetalink.ru:5000/auth-service:latest
+    networks:
+      - backend-net
+    read_only: true
+    user: "1000:1000"
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PASSWORD_FILE=/run/secrets/redis_password
+
+  # 2 Data Service 
+  dataserv:
+    image: 138569.zetalink.ru:5000/data-service:latest
+    networks:
+      - frontend-net
+      - backend-net
+    read_only: true
+    user: "1000:1000"
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    environment:
+      - AUTH_SERVICE_URL=http://appserv:5100  # Ссылка на auth
+      - REDIS_HOST=redis
+      - REDIS_PASSWORD_FILE=/run/secrets/redis_password
+
+  # 3. Frontend (Nginx)
+  frontend:
+    image: 138569.zetalink.ru:5100/frontend:latest       # Замени на свой реальный тег
+    networks:
+      - frontend-net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+
+  # 4. База данных (Redis)
+  redis:
+    image: redis:7-alpine
+    command: sh -c 'redis-server --requirepass "$$(cat /run/secrets/redis_password)"'
+    networks:
+      - backend-net
+    volumes:
+      - redis-data:/data
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    secrets:
+      - redis_password
+
+networks:
+  frontend-net:
+    driver: overlay
+  backend-net:
+    driver: overlay
+
+volumes:
+  redis-data:
+    driver: local
+
+secrets:
+  redis_password:
+    external: true

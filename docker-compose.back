@@ -1,0 +1,65 @@
+services:
+  appserv:
+    build:
+      context: ./auth-service
+    networks:
+      - backend-net
+    restart: unless-stopped
+    read_only: true
+    user: "1000:1000"
+    cap_drop:
+     - ALL
+    security_opt:
+    - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: 0.25
+          memory: 256M
+
+  dataserv:
+    build:
+      context: ./data-service
+    networks:
+      - frontend-net
+    restart: unless-stopped
+    read_only: true
+    user: "1000:1000"
+    cap_drop:
+     - ALL
+    security_opt:
+    - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+
+  frontend:
+    image: nginx:alpine
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    networks:
+      - frontend-net
+    restart: unless-stopped
+   # user: "1000:1000"
+    #deploy:
+     # resources:
+      #  limits:
+       #   cpus: '0.5'
+        #  memory: 256M
+       # reservations:
+        #  cpus: '0.25'
+         # memory: 128M
+
+networks:
+  frontend-net:
+    driver: bridge
+  backend-net:
+    driver: bridge
