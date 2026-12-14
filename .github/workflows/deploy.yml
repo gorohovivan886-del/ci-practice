@@ -1,0 +1,75 @@
+name: Deploy
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-22.04
+    environment: prod
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: auth-service
+            context: ./auth-service
+          - service: data-service
+            context: ./data-service
+          - service: frontend
+            context: ./frontend
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Copy source to manager
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: root
+          key: ${{ secrets.SSH_KEY }}
+          source: "${{ matrix.context }}/*"
+          target: "/root/ci-practice/${{ matrix.service }}"
+          strip_components: 1
+          overwrite: true
+
+      - name: Build and push on manager
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          REGISTRY_HOST: "138569.zetalink.ru:5000"
+          REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+          SERVICE: ${{ matrix.service }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: root
+          key: ${{ secrets.SSH_KEY }}
+          envs: REGISTRY_HOST,REGISTRY_USERNAME,REGISTRY_PASSWORD,SERVICE
+          script: |
+            set -e
+            cd /root/ci-practice/$SERVICE
+            echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY_HOST" -u "$REGISTRY_USERNAME" --password-stdin
+            docker build -t "$REGISTRY_HOST/$SERVICE:latest" .
+            docker push "$REGISTRY_HOST/$SERVICE:latest"
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-22.04
+    environment: prod
+    steps:
+      - name: Deploy stack on manager
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          REGISTRY_HOST: "138569.zetalink.ru:5000"
+          REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: root
+          key: ${{ secrets.SSH_KEY }}
+          envs: REGISTRY_HOST,REGISTRY_USERNAME,REGISTRY_PASSWORD
+          script: |
+            set -e
+            echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY_HOST" -u "$REGISTRY_USERNAME" --password-stdin
+            docker stack deploy -c /root/docker-stack.yml my_stack --with-registry-auth
