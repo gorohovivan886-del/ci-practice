@@ -57,7 +57,7 @@ services:
 
   # 3. Frontend (Nginx)
   frontend:
-    image: 138569.zetalink.ru:5100/frontend:latest       # Замени на свой реальный тег
+    image: 138569.zetalink.ru:5000/frontend:latest       # Замени на свой реальный тег
     networks:
       - frontend-net
     deploy:
